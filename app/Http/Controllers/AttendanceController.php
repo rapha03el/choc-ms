@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Attendance;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class AttendanceController extends Controller
+{
+    public function index()
+    {
+        $attendances = Attendance::orderBy('date', 'desc')->get();
+        return Inertia::render('Attendance/Index', [
+            'attendances' => $attendances
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'date' => 'required|date|unique:attendances,date',
+            'adults_count' => 'required|integer|min:0',
+            'children_count' => 'required|integer|min:0',
+        ]);
+
+        // Auto-calculate the total (Adults + Children only)
+        $validated['total_count'] = $validated['adults_count'] + $validated['children_count'];
+
+        Attendance::create($validated);
+
+        return redirect()->back()->with('success', 'Attendance recorded successfully!');
+    }
+
+    public function update(Request $request, Attendance $attendance)
+    {
+        $validated = $request->validate([
+            'date' => 'required|date|unique:attendances,date,' . $attendance->id,
+            'adults_count' => 'required|integer|min:0',
+            'children_count' => 'required|integer|min:0',
+        ]);
+
+        $validated['total_count'] = $validated['adults_count'] + $validated['children_count'];
+
+        $attendance->update($validated);
+
+        return redirect()->back()->with('success', 'Attendance updated successfully!');
+    }
+}

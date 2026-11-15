@@ -68,6 +68,12 @@ export default function Index({ members, filters }) {
 
     return (
         <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
+
+            <div style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '2px solid #ccc', paddingBottom: '10px' }}>
+            <a href="/members" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Members</a>
+            <a href="/attendance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Attendance</a>
+            </div>
+
             <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Member Management</h1>
 
             {/* THE FORM */}
