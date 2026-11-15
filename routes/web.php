@@ -9,3 +9,4 @@ Route::get('/', function () {
 
 Route::get('/members', [MemberController::class, 'index'])->name('members.index');
 Route::post('/members', [MemberController::class, 'store'])->name('members.store');
+Route::put('/members/{member}', [MemberController::class, 'update'])->name('members.update');
