@@ -51,6 +51,7 @@ export default function Index({ attendances }) {
             <div style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '2px solid #ccc', paddingBottom: '10px' }}>
                 <a href="/members" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Members</a>
                 <a href="/attendance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Attendance</a>
+                <a href="/finance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Finance</a>
             </div>
 
             <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Attendance Management</h1>

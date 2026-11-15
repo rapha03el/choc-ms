@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\TransactionController;
 
 Route::get('/', function () {
     return redirect()->route('members.index');
@@ -15,3 +16,7 @@ Route::put('/members/{member}', [MemberController::class, 'update'])->name('memb
 Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
 Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
 Route::put('/attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update');
+
+Route::get('/finance', [TransactionController::class, 'index'])->name('finance.index');
+Route::post('/finance', [TransactionController::class, 'store'])->name('finance.store');
+Route::put('/finance/{transaction}/void', [TransactionController::class, 'void'])->name('finance.void');
