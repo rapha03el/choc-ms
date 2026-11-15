@@ -1,8 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
+use App\Http\Controllers\MemberController;
 
 Route::get('/', function () {
-    return Inertia::render('Test');
+    return redirect()->route('members.index');
 });
+
+Route::get('/members', [MemberController::class, 'index'])->name('members.index');
+Route::post('/members', [MemberController::class, 'store'])->name('members.store');
