@@ -5,6 +5,7 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\SermonController;
 
 Route::get('/', function () {
     return redirect()->route('members.index');
@@ -22,9 +23,11 @@ Route::get('/finance', [TransactionController::class, 'index'])->name('finance.i
 Route::post('/finance', [TransactionController::class, 'store'])->name('finance.store');
 Route::put('/finance/{transaction}/void', [TransactionController::class, 'void'])->name('finance.void');
 
-// Public route (No login required)
-Route::get('/events', [EventController::class, 'publicIndex'])->name('events.public');
-
-// Admin route 
+Route::get('/events', [EventController::class, 'publicIndex'])->name('events.public'); 
 Route::get('/admin/events', [EventController::class, 'index'])->name('events.index');
 Route::post('/admin/events', [EventController::class, 'store'])->name('events.store');
+
+Route::get('/sermons', [SermonController::class, 'publicIndex'])->name('sermons.public');
+Route::get('/admin/sermons', [SermonController::class, 'index'])->name('sermons.index');
+Route::post('/admin/sermons', [SermonController::class, 'store'])->name('sermons.store');
+Route::put('/admin/sermons/{sermon}', [SermonController::class, 'update'])->name('sermons.update');
