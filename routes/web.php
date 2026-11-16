@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\EventController;
 
 Route::get('/', function () {
     return redirect()->route('members.index');
@@ -20,3 +21,10 @@ Route::put('/attendance/{attendance}', [AttendanceController::class, 'update'])-
 Route::get('/finance', [TransactionController::class, 'index'])->name('finance.index');
 Route::post('/finance', [TransactionController::class, 'store'])->name('finance.store');
 Route::put('/finance/{transaction}/void', [TransactionController::class, 'void'])->name('finance.void');
+
+// Public route (No login required)
+Route::get('/events', [EventController::class, 'publicIndex'])->name('events.public');
+
+// Admin route 
+Route::get('/admin/events', [EventController::class, 'index'])->name('events.index');
+Route::post('/admin/events', [EventController::class, 'store'])->name('events.store');
