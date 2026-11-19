@@ -6,6 +6,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\SermonController;
+use App\Http\Controllers\SmsController;
 
 Route::get('/', function () {
     return redirect()->route('members.index');
@@ -32,3 +33,6 @@ Route::get('/sermons', [SermonController::class, 'publicIndex'])->name('sermons.
 Route::get('/admin/sermons', [SermonController::class, 'index'])->name('sermons.index');
 Route::post('/admin/sermons', [SermonController::class, 'store'])->name('sermons.store');
 Route::put('/admin/sermons/{sermon}', [SermonController::class, 'update'])->name('sermons.update');
+
+Route::get('/admin/sms', [SmsController::class, 'index'])->name('sms.index');
+Route::post('/admin/sms', [SmsController::class, 'send'])->name('sms.send');
