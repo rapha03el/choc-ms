@@ -14,7 +14,6 @@ export default function Index({ members, filters }) {
         birthday: '',
         date_joined: new Date().toISOString().split('T')[0],
         status: 'active',
-        is_first_timer: false,
     });
 
     // Handle form submission
@@ -48,7 +47,6 @@ export default function Index({ members, filters }) {
             birthday: member.birthday || '',
             date_joined: member.date_joined,
             status: member.status,
-            is_first_timer: member.is_first_timer,
         });
         // Scroll to top so they can see the form
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -125,11 +123,6 @@ export default function Index({ members, filters }) {
                         <textarea value={data.address} onChange={e => setData('address', e.target.value)} style={{ width: '100%', padding: '8px' }} rows="2"></textarea>
                     </div>
 
-                    <div style={{ gridColumn: 'span 2', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <input type="checkbox" checked={data.is_first_timer} onChange={e => setData('is_first_timer', e.target.checked)} />
-                        <label>Is this person a First Timer?</label>
-                    </div>
-
                     <div style={{ gridColumn: 'span 2', display: 'flex', gap: '10px' }}>
                         <button type="submit" disabled={processing} style={{ background: editingMember ? '#f59e0b' : '#2563eb', color: 'white', padding: '10px 20px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
                             {processing ? 'Saving...' : (editingMember ? 'Update Member' : 'Save Member')}
@@ -156,10 +149,10 @@ export default function Index({ members, filters }) {
                             placeholder="Search by name, phone, or email..." 
                             defaultValue={filters.search || ''}
                             onChange={handleSearch}
-                            style={{ padding: '8px', paddingRight: '30px', width: '100%', borderRadius: '4px', border: '1px solid #ccc' }}
+                            style={{ padding: '8px', paddingRight: '30px', width: '87%', borderRadius: '4px', border: '1px solid #4cc0d4' }}
                         />
                         
-                        {/* CLEAR BUTTON - Only shows if there is a search term */}
+                        {/* CLEAR BUTTON */}
                         {filters.search && (
                             <button
                                 onClick={() => router.get('/members')} // Navigates back to base URL to clear search
@@ -190,23 +183,20 @@ export default function Index({ members, filters }) {
                         <tr style={{ background: '#e5e7eb' }}>
                             <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Name</th>
                             <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Phone</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Email</th>
                             <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Status</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Date Joined</th>
                             <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {members.length === 0 ? (
                             <tr>
-                                <td colSpan="6" style={{ padding: '20px', textAlign: 'center', color: '#666' }}>No members found.</td>
+                                <td colSpan="4" style={{ padding: '20px', textAlign: 'center', color: '#666' }}>No members found.</td>
                             </tr>
                         ) : (
                             members.map((member) => (
                                 <tr key={member.id} style={{ borderBottom: '1px solid #eee' }}>
-                                    <td style={{ padding: '10px' }}>{member.name}</td>
+                                    <td style={{ padding: '10px', fontWeight: 'bold' }}>{member.name}</td>
                                     <td style={{ padding: '10px' }}>{member.phone || '-'}</td>
-                                    <td style={{ padding: '10px' }}>{member.email || '-'}</td>
                                     <td style={{ padding: '10px' }}>
                                         <span style={{ 
                                             padding: '4px 8px', 
@@ -218,8 +208,13 @@ export default function Index({ members, filters }) {
                                             {member.status}
                                         </span>
                                     </td>
-                                    <td style={{ padding: '10px' }}>{member.date_joined}</td>
                                     <td style={{ padding: '10px' }}>
+                                        <a 
+                                            href={`/members/${member.id}`}
+                                            style={{ background: '#10b981', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', textDecoration: 'none', marginRight: '5px', display: 'inline-block' }}
+                                        >
+                                            View
+                                        </a>
                                         <button 
                                             onClick={() => handleEditClick(member)}
                                             style={{ background: '#3b82f6', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}

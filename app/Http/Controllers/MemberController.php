@@ -28,6 +28,13 @@ class MemberController extends Controller
         ]);
     }
 
+    public function show(Member $member)
+    {
+        return Inertia::render('Members/Show', [
+            'member' => $member
+        ]);
+    }
+    
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -38,7 +45,6 @@ class MemberController extends Controller
             'birthday' => 'nullable|date',
             'date_joined' => 'required|date',
             'status' => 'required|in:active,inactive,visitor',
-            'is_first_timer' => 'boolean',
         ]);
 
         Member::create($validated);
@@ -56,7 +62,6 @@ class MemberController extends Controller
             'birthday' => 'nullable|date',
             'date_joined' => 'required|date',
             'status' => 'required|in:active,inactive,visitor',
-            'is_first_timer' => 'boolean',
         ]);
 
         $member->update($validated);

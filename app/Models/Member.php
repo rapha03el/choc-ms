@@ -17,6 +17,5 @@ class Member extends Model
         'birthday',
         'date_joined',
         'status',
-        'is_first_timer',
     ];
 }
