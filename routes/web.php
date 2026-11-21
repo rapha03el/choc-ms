@@ -9,6 +9,7 @@ use App\Http\Controllers\SermonController;
 use App\Http\Controllers\SmsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReportController;
 
 // Protected Routes (Requires Login)
 Route::middleware('auth')->group(function () {
@@ -19,6 +20,9 @@ Route::middleware('auth')->group(function () {
         }
         return redirect()->route('members.index');
     });
+    Route::get('/reports', function () {
+        return Inertia\Inertia::render('Reports/Index');
+    })->name('reports.index');
 
     // ADMIN, SECRETARY, PASTOR ROUTES 
     Route::middleware('role:admin,secretary,pastor')->group(function () {
@@ -30,6 +34,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
         Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
         Route::put('/attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update');
+
+        Route::middleware('role:admin,secretary,pastor')->group(function () {
+        Route::get('/reports/attendance', [ReportController::class, 'attendanceReport'])->name('reports.attendance');
+        Route::get('/reports/birthdays', [ReportController::class, 'birthdayReport'])->name('reports.birthdays');
+        });
     });
 
     // ADMIN & FINANCE ROUTES
@@ -37,6 +46,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/finance', [TransactionController::class, 'index'])->name('finance.index');
         Route::post('/finance', [TransactionController::class, 'store'])->name('finance.store');
         Route::put('/finance/{transaction}/void', [TransactionController::class, 'void'])->name('finance.void');
+
+        Route::middleware('role:admin,finance')->group(function () {
+        Route::get('/reports/financial', [ReportController::class, 'financialReport'])->name('reports.financial');
+        });
     });
 
     // ADMIN ONLY ROUTES

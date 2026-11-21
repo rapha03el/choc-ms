@@ -43,7 +43,6 @@ class UserController extends Controller
         $user->is_active = !$user->is_active;
         $user->save();
 
-
         return redirect()->back()->with('success', 'User status updated!');
     }
 }

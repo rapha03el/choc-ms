@@ -15,6 +15,8 @@ export default function AuthenticatedLayout({ children }) {
             <nav style={{ background: '#1f2937', color: 'white', padding: '15px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
                     <span style={{ fontWeight: 'bold', fontSize: '18px', marginRight: '20px' }}>ChMS</span>
+
+                    <a href="/reports" style={{ color: 'white', textDecoration: 'none' }}>Reports</a>
                     
                     {/* Role-based Navigation Links */}
                     {(user?.role === 'admin' || user?.role === 'secretary' || user?.role === 'pastor') && (
