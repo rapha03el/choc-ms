@@ -21,10 +21,15 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+            // CHECK IF ACTIVE
+            if (!Auth::user()->is_active) {
+                Auth::logout();
+                return back()->withErrors(['email' => 'Your account has been deactivated.']);
+            }
+
             $request->session()->regenerate();
             
-        // Redirect based on role
-        if (Auth::user()->role === 'finance') {
+            if (Auth::user()->role === 'finance') {
                 return redirect()->intended('/finance');
             }
             

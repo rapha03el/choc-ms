@@ -8,6 +8,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\SermonController;
 use App\Http\Controllers\SmsController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
 
 // Protected Routes (Requires Login)
 Route::middleware('auth')->group(function () {
@@ -49,6 +50,10 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/admin/sms', [SmsController::class, 'index'])->name('sms.index');
         Route::post('/admin/sms', [SmsController::class, 'send'])->name('sms.send');
+        
+        Route::get('/admin/users', [UserController::class, 'index'])->name('users.index');
+        Route::post('/admin/users', [UserController::class, 'store'])->name('users.store');
+        Route::put('/admin/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
     });
 });
 

@@ -33,6 +33,7 @@ export default function AuthenticatedLayout({ children }) {
                             <a href="/admin/events" style={{ color: 'white', textDecoration: 'none' }}>Events</a>
                             <a href="/admin/sermons" style={{ color: 'white', textDecoration: 'none' }}>Sermons</a>
                             <a href="/admin/sms" style={{ color: 'white', textDecoration: 'none' }}>SMS</a>
+                            <a href="/admin/users" style={{ color: 'white', textDecoration: 'none' }}>Users</a>
                         </>
                     )}
                 </div>
