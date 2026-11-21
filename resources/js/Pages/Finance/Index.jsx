@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useForm, router } from '@inertiajs/react';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ transactions, filters }) {
     const [activeTab, setActiveTab] = useState('income');
@@ -73,13 +74,8 @@ export default function Index({ transactions, filters }) {
         .reduce((sum, t) => sum + parseFloat(t.amount), 0);
 
     return (
-        <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
-            {/* NAVIGATION */}
-            <div style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '2px solid #ccc', paddingBottom: '10px' }}>
-                <a href="/members" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Members</a>
-                <a href="/attendance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Attendance</a>
-                <a href="/finance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Finance</a>
-            </div>
+        <AuthenticatedLayout>
+            <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
 
             <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Financial Management</h1>
 
@@ -282,5 +278,6 @@ export default function Index({ transactions, filters }) {
                 </div>
             )}
         </div>
+        </AuthenticatedLayout>
     );
 }

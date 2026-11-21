@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useForm } from '@inertiajs/react';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ sermons }) {
     const [editingSermon, setEditingSermon] = useState(null);
@@ -49,17 +50,20 @@ export default function Index({ sermons }) {
     };
 
     return (
+        <AuthenticatedLayout>
         <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
-            {/* NAVIGATION */}
-            <div style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '2px solid #ccc', paddingBottom: '10px' }}>
-                <a href="/members" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Members</a>
-                <a href="/attendance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Attendance</a>
-                <a href="/finance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Finance</a>
-                <a href="/admin/events" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Manage Events</a>
-                <a href="/admin/sermons" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Manage Sermons</a>
-            </div>
 
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Manage Sermons & Notes</h1>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', gap: '15px', flexWrap: 'wrap' }}>
+                <h1 style={{ fontSize: '24px', fontWeight: 'bold' }}>Manage Sermons & Notes</h1>
+                <a
+                    href="/sermons"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ background: '#2563eb', color: 'white', padding: '8px 14px', borderRadius: '4px', textDecoration: 'none', fontWeight: 'bold' }}
+                >
+                    View Public Sermons Page
+                </a>
+            </div>
 
             {/* THE FORM */}
             <div style={{ background: editingSermon ? '#fef3c7' : '#f3f4f6', padding: '20px', borderRadius: '8px', marginBottom: '40px', border: editingSermon ? '1px solid #f59e0b' : 'none' }}>
@@ -175,5 +179,6 @@ export default function Index({ sermons }) {
                 </table>
             </div>
         </div>
+        </AuthenticatedLayout>
     );
 }

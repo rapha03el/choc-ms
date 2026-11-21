@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useForm } from '@inertiajs/react';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ attendances }) {
     const [editingRecord, setEditingRecord] = useState(null);
@@ -46,13 +47,8 @@ export default function Index({ attendances }) {
     const previewTotal = (parseInt(data.adults_count) || 0) + (parseInt(data.children_count) || 0);
 
     return (
+        <AuthenticatedLayout>
         <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
-            {/* NAVIGATION */}
-            <div style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '2px solid #ccc', paddingBottom: '10px' }}>
-                <a href="/members" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Members</a>
-                <a href="/attendance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Attendance</a>
-                <a href="/finance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Finance</a>
-            </div>
 
             <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Attendance Management</h1>
 
@@ -141,5 +137,6 @@ export default function Index({ attendances }) {
                 </table>
             </div>
         </div>
+        </AuthenticatedLayout>
     );
 }

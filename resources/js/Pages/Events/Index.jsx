@@ -1,5 +1,6 @@
 import React from 'react';
 import { useForm } from '@inertiajs/react';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ events }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -19,13 +20,10 @@ export default function Index({ events }) {
     };
 
     return (
+        <AuthenticatedLayout>
         <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
             {/* NAVIGATION */}
             <div style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '2px solid #ccc', paddingBottom: '10px' }}>
-                <a href="/members" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Members</a>
-                <a href="/attendance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Attendance</a>
-                <a href="/finance" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Finance</a>
-                <a href="/admin/events" style={{ fontWeight: 'bold', color: '#2563eb', textDecoration: 'none' }}>Manage Events</a>
                 <a href="/events" target="_blank" style={{ fontWeight: 'bold', color: '#16a34a', textDecoration: 'none' }}>View Public Page ↗</a>
             </div>
 
@@ -122,5 +120,6 @@ export default function Index({ events }) {
                 </table>
             </div>
         </div>
+        </AuthenticatedLayout>
     );
 }
