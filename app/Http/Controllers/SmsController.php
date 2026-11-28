@@ -16,20 +16,19 @@ class SmsController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'phone']);
 
-        // Check if a date filter is applied
         $filterDate = $request->input('filter_date');
 
         $logs = SmsLog::when($filterDate, function ($query, $filterDate) {
                 return $query->whereDate('created_at', $filterDate);
             })
             ->orderBy('created_at', 'desc')
-            ->take(200) // Increased limit
-            ->get();
+            ->paginate(15)
+            ->withQueryString(); 
 
         return Inertia::render('Sms/Index', [
             'members' => $members,
             'logs' => $logs,
-            'filters' => $request->only(['filter_date']) // Pass filter back to React
+            'filters' => $request->only(['filter_date'])
         ]);
     }
 

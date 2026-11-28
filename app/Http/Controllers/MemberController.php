@@ -10,7 +10,6 @@ class MemberController extends Controller
 {
     public function index(Request $request)
     {
-        // Get the search query from the URL (e.g., /members?search=John)
         $search = $request->input('search');
 
         $members = Member::query()
@@ -20,11 +19,12 @@ class MemberController extends Controller
                       ->orWhere('email', 'like', "%{$search}%");
             })
             ->orderBy('name')
-            ->get();
+            ->paginate(10) 
+            ->withQueryString();
 
         return Inertia::render('Members/Index', [
             'members' => $members,
-            'filters' => $request->only(['search']) // Pass the search term back to React
+            'filters' => $request->only(['search'])
         ]);
     }
 

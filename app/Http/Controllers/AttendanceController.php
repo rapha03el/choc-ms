@@ -10,7 +10,8 @@ class AttendanceController extends Controller
 {
     public function index()
     {
-        $attendances = Attendance::orderBy('date', 'desc')->get();
+        $attendances = Attendance::orderBy('date', 'desc')->paginate(10);
+        
         return Inertia::render('Attendance/Index', [
             'attendances' => $attendances
         ]);

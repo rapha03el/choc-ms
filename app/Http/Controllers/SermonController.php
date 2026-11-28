@@ -16,11 +16,24 @@ class SermonController extends Controller
         ]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $sermons = Sermon::orderBy('sermon_date', 'desc')->get();
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+
+        $sermons = Sermon::when($startDate, function ($query, $startDate) {
+                return $query->whereDate('sermon_date', '>=', $startDate);
+            })
+            ->when($endDate, function ($query, $endDate) {
+                return $query->whereDate('sermon_date', '<=', $endDate);
+            })
+            ->orderBy('sermon_date', 'desc')
+            ->paginate(10)
+            ->withQueryString(); 
+        
         return Inertia::render('Sermons/Index', [
-            'sermons' => $sermons
+            'sermons' => $sermons,
+            'filters' => $request->only(['start_date', 'end_date'])
         ]);
     }
 

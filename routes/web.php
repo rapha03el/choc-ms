@@ -10,6 +10,7 @@ use App\Http\Controllers\SmsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\DashboardController;
 
 // Protected Routes (Requires Login)
 Route::middleware('auth')->group(function () {
@@ -18,11 +19,13 @@ Route::middleware('auth')->group(function () {
         if (auth()->user()->role === 'finance') {
             return redirect()->route('finance.index');
         }
-        return redirect()->route('members.index');
+        return redirect()->route('dashboard');
     });
     Route::get('/reports', function () {
         return Inertia\Inertia::render('Reports/Index');
     })->name('reports.index');
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // ADMIN, SECRETARY, PASTOR ROUTES 
     Route::middleware('role:admin,secretary,pastor')->group(function () {
@@ -56,6 +59,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->group(function () {
         Route::get('/admin/events', [EventController::class, 'index'])->name('events.index');
         Route::post('/admin/events', [EventController::class, 'store'])->name('events.store');
+        Route::put('/admin/events/{event}', [EventController::class, 'update'])->name('events.update');
 
         Route::get('/admin/sermons', [SermonController::class, 'index'])->name('sermons.index');
         Route::post('/admin/sermons', [SermonController::class, 'store'])->name('sermons.store');
@@ -75,3 +79,4 @@ Route::get('/sermons', [SermonController::class, 'publicIndex'])->name('sermons.
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/events', [EventController::class, 'publicIndex'])->name('events.public');

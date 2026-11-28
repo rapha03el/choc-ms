@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Index({ transactions, filters }) {
+export default function Index({ transactions, totals, filters }) {
     const [activeTab, setActiveTab] = useState('income');
     const [voidingTransaction, setVoidingTransaction] = useState(null);
     const [voidReason, setVoidReason] = useState('');
@@ -65,219 +65,249 @@ export default function Index({ transactions, filters }) {
         router.get('/finance', {}, { preserveState: true, replace: true });
     };
 
-    const totalIncome = transactions
-        .filter(t => t.type === 'income' && t.status === 'completed')
-        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
-
-    const totalExpense = transactions
-        .filter(t => t.type === 'expense' && t.status === 'completed')
-        .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+    const inputStyle = "w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 outline-none";
+    const labelStyle = "block text-sm font-semibold text-gray-600 mb-1.5";
 
     return (
         <AuthenticatedLayout>
-            <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
+            <div className="max-w-7xl mx-auto space-y-6">
+                <h1 className="text-4xl font-bold text-gray-800">Financial Management</h1>
 
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Financial Management</h1>
-
-            {/* SUMMARY CARDS */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px', marginBottom: '30px' }}>
-                <div style={{ background: '#dcfce7', padding: '20px', borderRadius: '8px', border: '1px solid #bbf7d0' }}>
-                    <h3 style={{ color: '#166534', fontSize: '14px', fontWeight: 'bold' }}>TOTAL INCOME</h3>
-                    <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#166534' }}>₵{totalIncome.toFixed(2)}</p>
-                </div>
-                <div style={{ background: '#fee2e2', padding: '20px', borderRadius: '8px', border: '1px solid #fecaca' }}>
-                    <h3 style={{ color: '#991b1b', fontSize: '14px', fontWeight: 'bold' }}>TOTAL EXPENSES</h3>
-                    <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#991b1b' }}>₵{totalExpense.toFixed(2)}</p>
-                </div>
-                <div style={{ background: '#dbeafe', padding: '20px', borderRadius: '8px', border: '1px solid #bfdbfe' }}>
-                    <h3 style={{ color: '#1e40af', fontSize: '14px', fontWeight: 'bold' }}>NET BALANCE</h3>
-                    <p style={{ fontSize: '28px', fontWeight: 'bold', color: '#1e40af' }}>₵{(totalIncome - totalExpense).toFixed(2)}</p>
-                </div>
-            </div>
-
-            {/* THE FORM */}
-            <div style={{ background: '#f3f4f6', padding: '20px', borderRadius: '8px', marginBottom: '40px' }}>
-                <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
-                    <button 
-                        onClick={() => switchTab('income')}
-                        style={{ padding: '10px 20px', borderRadius: '4px', border: 'none', cursor: 'pointer', fontWeight: 'bold', background: activeTab === 'income' ? '#16a34a' : '#e5e7eb', color: activeTab === 'income' ? 'white' : 'black' }}
-                    >
-                        + Record Income
-                    </button>
-                    <button 
-                        onClick={() => switchTab('expense')}
-                        style={{ padding: '10px 20px', borderRadius: '4px', border: 'none', cursor: 'pointer', fontWeight: 'bold', background: activeTab === 'expense' ? '#dc2626' : '#e5e7eb', color: activeTab === 'expense' ? 'white' : 'black' }}
-                    >
-                        - Record Expense
-                    </button>
+                {/* SUMMARY CARDS */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-green-50 p-6 rounded-xl border border-green-100 shadow-sm relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-10"><span className="text-7xl font-bold text-green-600 leading-none">₵</span></div>
+                        <h3 className="text-green-700 text-xs font-bold uppercase tracking-wider mb-2">Grand Total Income</h3>
+                        <p className="text-3xl font-bold text-green-800">₵{Number(totals.income).toFixed(2)}</p>
+                    </div>
+                    <div className="bg-red-50 p-6 rounded-xl border border-red-100 shadow-sm relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-10"><svg className="w-16 h-16 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg></div>
+                        <h3 className="text-red-700 text-xs font-bold uppercase tracking-wider mb-2">Grand Total Expenses</h3>
+                        <p className="text-3xl font-bold text-red-800">₵{Number(totals.expense).toFixed(2)}</p>
+                    </div>
+                    <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 shadow-sm relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-10"><svg className="w-16 h-16 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg></div>
+                        <h3 className="text-blue-700 text-xs font-bold uppercase tracking-wider mb-2">Grand Net Balance</h3>
+                        <p className="text-3xl font-bold text-blue-800">₵{(Number(totals.income) - Number(totals.expense)).toFixed(2)}</p>
+                    </div>
                 </div>
 
-                <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '15px' }}>
-                    <div>
-                        <label>Amount (₵) *</label>
-                        <input type="number" step="0.01" value={data.amount} onChange={e => setData('amount', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                        {errors.amount && <div style={{ color: 'red', fontSize: '12px' }}>{errors.amount}</div>}
-                    </div>
-
-                    <div>
-                        <label>Category *</label>
-                        <select value={data.category} onChange={e => setData('category', e.target.value)} style={{ width: '100%', padding: '8px' }}>
-                            {activeTab === 'income' ? (
-                                <>
-                                    <option value="Offerings">Offerings</option>
-                                    <option value="Donations">Donations</option>
-                                    <option value="Missions">Missions</option>
-                                </>
-                            ) : (
-                                <>
-                                    <option value="Utilities">Utilities</option>
-                                    <option value="Salaries">Salaries</option>
-                                    <option value="Maintenance">Maintenance</option>
-                                    <option value="Events">Events</option>
-                                </>
-                            )}
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Payment Method *</label>
-                        <select value={data.payment_method} onChange={e => setData('payment_method', e.target.value)} style={{ width: '100%', padding: '8px' }}>
-                            <option value="cash">Cash</option>
-                            <option value="cheque">Cheque</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label>Date *</label>
-                        <input type="date" value={data.transaction_date} onChange={e => setData('transaction_date', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                    </div>
-
-                    <div style={{ gridColumn: 'span 2' }}>
-                        <label>Description</label>
-                        <input type="text" value={data.description} onChange={e => setData('description', e.target.value)} style={{ width: '100%', padding: '8px' }} placeholder="Optional note..." />
-                    </div>
-
-                    <div style={{ gridColumn: 'span 3' }}>
-                        <button type="submit" disabled={processing} style={{ background: activeTab === 'income' ? '#16a34a' : '#dc2626', color: 'white', padding: '10px 20px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                            {processing ? 'Saving...' : 'Save Transaction'}
+                {/* THE FORM */}
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div className="flex gap-3 mb-6 border-b border-gray-100 pb-4">
+                        <button 
+                            onClick={() => switchTab('income')}
+                            className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'income' ? 'bg-green-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                        >
+                            + Record Income
+                        </button>
+                        <button 
+                            onClick={() => switchTab('expense')}
+                            className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'expense' ? 'bg-red-600 text-white shadow-sm' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                        >
+                            - Record Expense
                         </button>
                     </div>
-                </form>
-            </div>
 
-            {/* THE TABLE & FILTERS */}
-            <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '15px' }}>
-                    <h2 style={{ fontSize: '18px', fontWeight: 'bold' }}>Transaction Ledger</h2>
-                    
-                    <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-end' }}>
+                    <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
-                            <label style={{ fontSize: '12px', display: 'block', marginBottom: '2px' }}>Start Date</label>
-                            <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} style={{ padding: '6px', borderRadius: '4px', border: '1px solid #ccc' }} />
+                            <label className={labelStyle}>Amount (₵) *</label>
+                            <input type="number" step="0.01" value={data.amount} onChange={e => setData('amount', e.target.value)} className={inputStyle} placeholder="0.00" />
+                            {errors.amount && <div className="text-red-500 text-xs mt-1">{errors.amount}</div>}
                         </div>
+
                         <div>
-                            <label style={{ fontSize: '12px', display: 'block', marginBottom: '2px' }}>End Date</label>
-                            <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} style={{ padding: '6px', borderRadius: '4px', border: '1px solid #ccc' }} />
+                            <label className={labelStyle}>Category *</label>
+                            <select value={data.category} onChange={e => setData('category', e.target.value)} className={inputStyle}>
+                                {activeTab === 'income' ? (
+                                    <>
+                                        <option value="Offerings">Offerings</option>
+                                        <option value="Donations">Donations</option>
+                                        <option value="Missions">Missions</option>
+                                    </>
+                                ) : (
+                                    <>
+                                        <option value="Utilities">Utilities</option>
+                                        <option value="Salaries">Salaries</option>
+                                        <option value="Maintenance">Maintenance</option>
+                                        <option value="Events">Events</option>
+                                    </>
+                                )}
+                            </select>
                         </div>
-                        <button onClick={applyFilter} style={{ background: '#2563eb', color: 'white', padding: '7px 15px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                            Filter
-                        </button>
-                        {(filters.start_date || filters.end_date) && (
-                            <button onClick={clearFilter} style={{ background: '#6b7280', color: 'white', padding: '7px 15px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                                Clear
+
+                        <div>
+                            <label className={labelStyle}>Payment Method *</label>
+                            <select value={data.payment_method} onChange={e => setData('payment_method', e.target.value)} className={inputStyle}>
+                                <option value="cash">Cash</option>
+                                <option value="cheque">Cheque</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className={labelStyle}>Date *</label>
+                            <input type="date" value={data.transaction_date} onChange={e => setData('transaction_date', e.target.value)} className={inputStyle} />
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label className={labelStyle}>Description</label>
+                            <input type="text" value={data.description} onChange={e => setData('description', e.target.value)} className={inputStyle} placeholder="Optional note..." />
+                        </div>
+
+                        <div className="md:col-span-3">
+                            <button type="submit" disabled={processing} className={`px-6 py-2.5 text-white font-semibold rounded-lg shadow-sm transition-all duration-200 ${activeTab === 'income' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}`}>
+                                {processing ? 'Saving...' : 'Save Transaction'}
                             </button>
-                        )}
-                    </div>
+                        </div>
+                    </form>
                 </div>
 
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                    <thead>
-                        <tr style={{ background: '#e5e7eb' }}>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Date</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Type</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Category</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Amount</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Method</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Status</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {transactions.length === 0 ? (
-                            <tr>
-                                <td colSpan="7" style={{ padding: '20px', textAlign: 'center', color: '#666' }}>No transactions found for this period.</td>
-                            </tr>
-                        ) : (
-                            transactions.map((t) => (
-                                <tr key={t.id} style={{ borderBottom: '1px solid #eee', opacity: t.status === 'voided' ? 0.5 : 1 }}>
-                                    <td style={{ padding: '10px' }}>{t.transaction_date}</td>
-                                    <td style={{ padding: '10px' }}>
-                                        <span style={{ color: t.type === 'income' ? '#16a34a' : '#dc2626', fontWeight: 'bold' }}>
-                                            {t.type === 'income' ? '+' : '-'}
-                                        </span>
-                                    </td>
-                                    <td style={{ padding: '10px' }}>{t.category}</td>
-                                    <td style={{ padding: '10px', fontWeight: 'bold', color: t.type === 'income' ? '#16a34a' : '#dc2626' }}>
-                                        ₵{parseFloat(t.amount).toFixed(2)}
-                                    </td>
-                                    <td style={{ padding: '10px', textTransform: 'capitalize' }}>{t.payment_method.replace('_', ' ')}</td>
-                                    <td style={{ padding: '10px' }}>
-                                        {t.status === 'voided' ? (
-                                            <span style={{ background: '#fee2e2', color: '#991b1b', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }} title={`Reason: ${t.void_reason}`}>
-                                                Voided
-                                            </span>
-                                        ) : (
-                                            <span style={{ background: '#dcfce7', color: '#166534', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>
-                                                Completed
-                                            </span>
-                                        )}
-                                    </td>
-                                    <td style={{ padding: '10px' }}>
-                                        {t.status === 'completed' && (
-                                            <button 
-                                                onClick={() => handleVoidClick(t)}
-                                                style={{ background: '#f59e0b', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
-                                            >
-                                                Void
-                                            </button>
-                                        )}
-                                    </td>
+                {/* THE TABLE & FILTERS */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50/50">
+                        <h2 className="text-lg font-bold text-gray-800">Transaction Ledger ({transactions.total})</h2>
+                        
+                        <div className="flex flex-wrap gap-3 items-center">
+                            <div className="flex items-center gap-2">
+                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">From</label>
+                                <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="p-1.5 border border-gray-300 rounded text-sm focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">To</label>
+                                <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="p-1.5 border border-gray-300 rounded text-sm focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                            <button onClick={applyFilter} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded text-sm font-medium transition-colors">
+                                Apply
+                            </button>
+                            {(filters.start_date || filters.end_date) && (
+                                <button onClick={clearFilter} className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-1.5 rounded text-sm font-medium transition-colors">
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                    <th className="p-4 font-semibold">Date</th>
+                                    <th className="p-4 font-semibold">Type</th>
+                                    <th className="p-4 font-semibold">Category</th>
+                                    <th className="p-4 font-semibold">Amount</th>
+                                    <th className="p-4 font-semibold">Method</th>
+                                    <th className="p-4 font-semibold">Status</th>
+                                    <th className="p-4 font-semibold text-right">Actions</th>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {transactions.data.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="7" className="p-8 text-center text-gray-500">No transactions found for this period.</td>
+                                    </tr>
+                                ) : (
+                                    transactions.data.map((t) => (
+                                        <tr key={t.id} className={`hover:bg-gray-50 transition-colors ${t.status === 'voided' ? 'opacity-50' : ''}`}>
+                                            <td className="p-4 text-sm text-gray-600">{t.transaction_date}</td>
+                                            <td className="p-4">
+                                                <span className={`font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                                                    {t.type === 'income' ? '+' : '-'}
+                                                </span>
+                                            </td>
+                                            <td className="p-4 text-sm font-medium text-gray-800">{t.category}</td>
+                                            <td className={`p-4 font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
+                                                ₵{parseFloat(t.amount).toFixed(2)}
+                                            </td>
+                                            <td className="p-4 text-sm text-gray-600 capitalize">{t.payment_method.replace('_', ' ')}</td>
+                                            <td className="p-4">
+                                                {t.status === 'voided' ? (
+                                                    <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide" title={`Reason: ${t.void_reason}`}>
+                                                        Voided
+                                                    </span>
+                                                ) : (
+                                                    <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide">
+                                                        Completed
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="p-4 text-right">
+                                                {t.status === 'completed' && (
+                                                    <button 
+                                                        onClick={() => handleVoidClick(t)}
+                                                        className="inline-flex items-center px-3 py-1.5 border border-red-200 text-red-600 bg-white hover:bg-red-50 rounded-md text-xs font-semibold transition-colors shadow-sm"
+                                                    >
+                                                        Void
+                                                    </button>
+                                                )}
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* PAGINATION LINKS */}
+                    <div className="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+                        <div className="text-sm text-gray-500">
+                            Showing <span className="font-bold text-gray-800">{transactions.from || 0}</span> to <span className="font-bold text-gray-800">{transactions.to || 0}</span> of <span className="font-bold text-gray-800">{transactions.total}</span> results
+                        </div>
+                        
+                        <div className="flex gap-1">
+                            {transactions.links.map((link, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => {
+                                        if (link.url) {
+                                            router.get(link.url, {}, { preserveState: true, preserveScroll: true });
+                                        }
+                                    }}
+                                    disabled={!link.url}
+                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
+                                        link.active 
+                                            ? 'bg-blue-600 text-white shadow-sm' 
+                                            : link.url 
+                                                ? 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100' 
+                                                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    }`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </div>
 
             {/* VOID MODAL */}
             {voidingTransaction && (
-                <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-                    <div style={{ background: 'white', padding: '30px', borderRadius: '8px', width: '400px' }}>
-                        <h3 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>Void Transaction</h3>
-                        <p style={{ marginBottom: '15px', fontSize: '14px', color: '#555' }}>
-                            You are about to void a <strong>{voidingTransaction.type}</strong> of <strong>₵{parseFloat(voidingTransaction.amount).toFixed(2)}</strong>. 
-                            This action will keep the record but mark it as invalid. Please provide a reason.
-                        </p>
-                        <input 
-                            type="text" 
-                            placeholder="e.g., Entered wrong amount" 
-                            value={voidReason}
-                            onChange={e => setVoidReason(e.target.value)}
-                            style={{ width: '100%', padding: '10px', marginBottom: '20px', border: '1px solid #ccc', borderRadius: '4px' }}
-                        />
-                        <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                            <button onClick={() => setVoidingTransaction(null)} style={{ padding: '10px 20px', border: 'none', borderRadius: '4px', cursor: 'pointer', background: '#e5e7eb' }}>
+                <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-xl shadow-xl max-w-md w-full overflow-hidden">
+                        <div className="p-6">
+                            <h3 className="text-xl font-bold text-gray-800 mb-2">Void Transaction</h3>
+                            <p className="text-sm text-gray-600 mb-4">
+                                You are about to void a <strong>{voidingTransaction.type}</strong> of <strong>₵{parseFloat(voidingTransaction.amount).toFixed(2)}</strong>. 
+                                This action will keep the record but mark it as invalid. Please provide a reason.
+                            </p>
+                            <input 
+                                type="text" 
+                                placeholder="e.g., Entered wrong amount" 
+                                value={voidReason}
+                                onChange={e => setVoidReason(e.target.value)}
+                                className={inputStyle}
+                            />
+                        </div>
+                        <div className="bg-gray-50 px-6 py-4 flex justify-end gap-3 border-t border-gray-100">
+                            <button onClick={() => setVoidingTransaction(null)} className="px-5 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
                                 Cancel
                             </button>
-                            <button onClick={confirmVoid} style={{ padding: '10px 20px', border: 'none', borderRadius: '4px', cursor: 'pointer', background: '#dc2626', color: 'white' }}>
+                            <button onClick={confirmVoid} className="px-5 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors shadow-sm">
                                 Confirm Void
                             </button>
                         </div>
                     </div>
                 </div>
             )}
-        </div>
         </AuthenticatedLayout>
     );
 }

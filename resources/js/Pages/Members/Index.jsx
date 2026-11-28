@@ -3,10 +3,8 @@ import { useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ members, filters }) {
-    // State to track if we are editing a member or adding a new one
     const [editingMember, setEditingMember] = useState(null);
 
-    // The form hook
     const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
         phone: '',
@@ -17,12 +15,10 @@ export default function Index({ members, filters }) {
         status: 'active',
     });
 
-    // Handle form submission
     const submit = (e) => {
         e.preventDefault();
         
         if (editingMember) {
-            // If we are editing, send a PUT request
             put(`/members/${editingMember.id}`, {
                 onSuccess: () => {
                     reset();
@@ -30,14 +26,12 @@ export default function Index({ members, filters }) {
                 },
             });
         } else {
-            // If adding new, send a POST request
             post('/members', {
                 onSuccess: () => reset(),
             });
         }
     };
 
-    // When user clicks "Edit" on a row
     const handleEditClick = (member) => {
         setEditingMember(member);
         setData({
@@ -49,181 +43,194 @@ export default function Index({ members, filters }) {
             date_joined: member.date_joined,
             status: member.status,
         });
-        // Scroll to top so they can see the form
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // Cancel edit mode
     const handleCancelEdit = () => {
         setEditingMember(null);
         reset();
     };
 
-    // Handle Search (Updates the URL)
     const handleSearch = (e) => {
         const value = e.target.value;
         router.get('/members', { search: value }, { preserveState: true, replace: true });
     };
 
+    const inputStyle = "w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 outline-none";
+    const labelStyle = "block text-sm font-semibold text-gray-600 mb-1.5";
+
     return (
-        <AuthenticatedLayout> 
-        <div style={{ padding: '20px', fontFamily: 'sans-serif', maxWidth: '1200px', margin: '0 auto' }}>
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '20px' }}>Member Management</h1>
+        <AuthenticatedLayout>
+            <div className="max-w-7xl mx-auto space-y-6">
+                <h1 className="text-4xl font-bold text-gray-800">Member Management</h1>
 
-            {/* THE FORM */}
-            <div style={{ background: editingMember ? '#fef3c7' : '#f3f4f6', padding: '20px', borderRadius: '8px', marginBottom: '40px', border: editingMember ? '1px solid #f59e0b' : 'none' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 'bold', marginBottom: '15px' }}>
-                    {editingMember ? `Editing: ${editingMember.name}` : 'Add New Member'}
-                </h2>
-                <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                    
-                    <div>
-                        <label>Full Name *</label>
-                        <input type="text" value={data.name} onChange={e => setData('name', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                        {errors.name && <div style={{ color: 'red', fontSize: '12px' }}>{errors.name}</div>}
-                    </div>
-
-                    <div>
-                        <label>Phone Number</label>
-                        <input type="text" value={data.phone} onChange={e => setData('phone', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                    </div>
-
-                    <div>
-                        <label>Email Address</label>
-                        <input type="email" value={data.email} onChange={e => setData('email', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                        {errors.email && <div style={{ color: 'red', fontSize: '12px' }}>{errors.email}</div>}
-                    </div>
-
-                    <div>
-                        <label>Date Joined *</label>
-                        <input type="date" value={data.date_joined} onChange={e => setData('date_joined', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                    </div>
-
-                    <div>
-                        <label>Birthday</label>
-                        <input type="date" value={data.birthday} onChange={e => setData('birthday', e.target.value)} style={{ width: '100%', padding: '8px' }} />
-                    </div>
-
-                    <div>
-                        <label>Status</label>
-                        <select value={data.status} onChange={e => setData('status', e.target.value)} style={{ width: '100%', padding: '8px' }}>
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                            <option value="visitor">Visitor</option>
-                        </select>
-                    </div>
-
-                    <div style={{ gridColumn: 'span 2' }}>
-                        <label>Address</label>
-                        <textarea value={data.address} onChange={e => setData('address', e.target.value)} style={{ width: '100%', padding: '8px' }} rows="2"></textarea>
-                    </div>
-
-                    <div style={{ gridColumn: 'span 2', display: 'flex', gap: '10px' }}>
-                        <button type="submit" disabled={processing} style={{ background: editingMember ? '#f59e0b' : '#2563eb', color: 'white', padding: '10px 20px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                            {processing ? 'Saving...' : (editingMember ? 'Update Member' : 'Save Member')}
-                        </button>
+                {/* THE FORM */}
+                <div className={`p-6 rounded-xl shadow-sm border ${editingMember ? 'bg-amber-50 border-amber-200' : 'bg-white border-gray-100'}`}>
+                    <h2 className="text-lg font-bold text-gray-800 mb-4">
+                        {editingMember ? `Editing: ${editingMember.name}` : 'Add New Member'}
+                    </h2>
+                    <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         
-                        {editingMember && (
-                            <button type="button" onClick={handleCancelEdit} style={{ background: '#6b7280', color: 'white', padding: '10px 20px', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
-                                Cancel Edit
-                            </button>
-                        )}
-                    </div>
-                </form>
-            </div>
+                        <div>
+                            <label className={labelStyle}>Full Name *</label>
+                            <input type="text" value={data.name} onChange={e => setData('name', e.target.value)} className={inputStyle} placeholder="e.g. Richmond Ahenfo" />
+                            {errors.name && <div className="text-red-500 text-xs mt-1">{errors.name}</div>}
+                        </div>
 
-            {/* THE TABLE */}
-            <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                    <h2 style={{ fontSize: '18px', fontWeight: 'bold' }}>All Members ({members.length})</h2>
-                    
-                    {/* SEARCH BAR */}
-                    <div style={{ position: 'relative', width: '300px' }}>
-                        <input 
-                            type="text" 
-                            placeholder="Search by name, phone, or email..." 
-                            defaultValue={filters.search || ''}
-                            onChange={handleSearch}
-                            style={{ padding: '8px', paddingRight: '30px', width: '87%', borderRadius: '4px', border: '1px solid #4cc0d4' }}
-                        />
-                        
-                        {/* CLEAR BUTTON */}
-                        {filters.search && (
-                            <button
-                                onClick={() => router.get('/members')} // Navigates back to base URL to clear search
-                                style={{
-                                    position: 'absolute',
-                                    right: '8px',
-                                    top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    background: 'none',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    color: '#999',
-                                    fontSize: '16px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
-                                title="Clear Search"
-                            >
-                                ✕
+                        <div>
+                            <label className={labelStyle}>Phone Number</label>
+                            <input type="text" value={data.phone} onChange={e => setData('phone', e.target.value)} className={inputStyle} placeholder="e.g. 024 000 0000" />
+                        </div>
+
+                        <div>
+                            <label className={labelStyle}>Email Address</label>
+                            <input type="email" value={data.email} onChange={e => setData('email', e.target.value)} className={inputStyle} placeholder="e.g. ahenforichmond@example.com" />
+                            {errors.email && <div className="text-red-500 text-xs mt-1">{errors.email}</div>}
+                        </div>
+
+                        <div>
+                            <label className={labelStyle}>Date Joined *</label>
+                            <input type="date" value={data.date_joined} onChange={e => setData('date_joined', e.target.value)} className={inputStyle} />
+                        </div>
+
+                        <div>
+                            <label className={labelStyle}>Birthday</label>
+                            <input type="date" value={data.birthday} onChange={e => setData('birthday', e.target.value)} className={inputStyle} />
+                        </div>
+
+                        <div>
+                            <label className={labelStyle}>Status</label>
+                            <select value={data.status} onChange={e => setData('status', e.target.value)} className={inputStyle}>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="visitor">Visitor</option>
+                            </select>
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label className={labelStyle}>Address</label>
+                            <textarea value={data.address} onChange={e => setData('address', e.target.value)} className={inputStyle} rows="2" placeholder="Enter physical address..."></textarea>
+                        </div>
+
+                        <div className="md:col-span-2 flex gap-3 mt-2">
+                            <button type="submit" disabled={processing} className={`px-6 py-2.5 text-white font-semibold rounded-lg shadow-sm transition-all duration-200 ${editingMember ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'}`}>
+                                {processing ? 'Saving...' : (editingMember ? 'Update Member' : 'Save Member')}
                             </button>
-                        )}
-                    </div>
+                            
+                            {editingMember && (
+                                <button type="button" onClick={handleCancelEdit} className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2.5 rounded-lg transition-colors font-semibold shadow-sm">
+                                    Cancel Edit
+                                </button>
+                            )}
+                        </div>
+                    </form>
                 </div>
 
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                    <thead>
-                        <tr style={{ background: '#e5e7eb' }}>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Name</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Phone</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Status</th>
-                            <th style={{ padding: '10px', borderBottom: '1px solid #ccc' }}>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {members.length === 0 ? (
-                            <tr>
-                                <td colSpan="4" style={{ padding: '20px', textAlign: 'center', color: '#666' }}>No members found.</td>
-                            </tr>
-                        ) : (
-                            members.map((member) => (
-                                <tr key={member.id} style={{ borderBottom: '1px solid #eee' }}>
-                                    <td style={{ padding: '10px', fontWeight: 'bold' }}>{member.name}</td>
-                                    <td style={{ padding: '10px' }}>{member.phone || '-'}</td>
-                                    <td style={{ padding: '10px' }}>
-                                        <span style={{ 
-                                            padding: '4px 8px', 
-                                            borderRadius: '4px', 
-                                            fontSize: '12px',
-                                            background: member.status === 'active' ? '#dcfce7' : member.status === 'visitor' ? '#fef08a' : '#fee2e2',
-                                            color: member.status === 'active' ? '#166534' : member.status === 'visitor' ? '#854d0e' : '#991b1b'
-                                        }}>
-                                            {member.status}
-                                        </span>
-                                    </td>
-                                    <td style={{ padding: '10px' }}>
-                                        <a 
-                                            href={`/members/${member.id}`}
-                                            style={{ background: '#10b981', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px', textDecoration: 'none', marginRight: '5px', display: 'inline-block' }}
-                                        >
-                                            View
-                                        </a>
-                                        <button 
-                                            onClick={() => handleEditClick(member)}
-                                            style={{ background: '#3b82f6', color: 'white', padding: '5px 10px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
-                                        >
-                                            Edit
-                                        </button>
-                                    </td>
+                {/* THE TABLE */}
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                        <h2 className="text-lg font-bold text-gray-800">All Members ({members.total})</h2>
+                        
+                        {/* SEARCH BAR */}
+                        <div className="relative w-72">
+                            <input 
+                                type="text" 
+                                placeholder="Search name, phone, or email..." 
+                                defaultValue={filters.search || ''}
+                                onChange={handleSearch}
+                                className="w-full pl-3 pr-8 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            />
+                            {filters.search && (
+                                <button
+                                    onClick={() => router.get('/members')}
+                                    className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                >
+                                    ✕
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
+                                    <th className="p-4 font-semibold">Name</th>
+                                    <th className="p-4 font-semibold">Phone</th>
+                                    <th className="p-4 font-semibold">Status</th>
+                                    <th className="p-4 font-semibold text-right">Actions</th>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {members.data.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="4" className="p-8 text-center text-gray-500">No members found.</td>
+                                    </tr>
+                                ) : (
+                                    members.data.map((member) => (
+                                        <tr key={member.id} className="hover:bg-blue-50/50 transition-colors">
+                                            <td className="p-4 font-medium text-gray-800">{member.name}</td>
+                                            <td className="p-4 text-sm text-gray-600">{member.phone || '-'}</td>
+                                            <td className="p-4">
+                                                <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                                                    member.status === 'active' ? 'bg-green-100 text-green-700' : 
+                                                    member.status === 'visitor' ? 'bg-yellow-100 text-yellow-700' : 
+                                                    'bg-red-100 text-red-700'
+                                                }`}>
+                                                    {member.status}
+                                                </span>
+                                            </td>
+                                            <td className="p-4 text-right space-x-2">
+                                                <a 
+                                                    href={`/members/${member.id}`}
+                                                    className="inline-block bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                                                >
+                                                    View
+                                                </a>
+                                                <button 
+                                                    onClick={() => handleEditClick(member)}
+                                                    className="inline-block bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                                                >
+                                                    Edit
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* PAGINATION LINKS */}
+                    <div className="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+                        <div className="text-sm text-gray-500">
+                            Showing <span className="font-bold text-gray-800">{members.from || 0}</span> to <span className="font-bold text-gray-800">{members.to || 0}</span> of <span className="font-bold text-gray-800">{members.total}</span> results
+                        </div>
+                        
+                        <div className="flex gap-1">
+                            {members.links.map((link, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => {
+                                        if (link.url) {
+                                            router.get(link.url, {}, { preserveState: true, preserveScroll: true });
+                                        }
+                                    }}
+                                    disabled={!link.url}
+                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
+                                        link.active 
+                                            ? 'bg-blue-600 text-white shadow-sm' 
+                                            : link.url 
+                                                ? 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100' 
+                                                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    }`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
         </AuthenticatedLayout>
     );
 }

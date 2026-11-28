@@ -8,25 +8,36 @@ use Inertia\Inertia;
 
 class TransactionController extends Controller
 {
-        public function index(Request $request)
+    public function index(Request $request)
     {
-        // Get the filter dates from the URL
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
 
-        $transactions = Transaction::with('user')
-            ->when($startDate, function ($query, $startDate) {
-                $query->whereDate('transaction_date', '>=', $startDate);
+        // 1. Base Query for Filters
+        $baseQuery = Transaction::when($startDate, function ($q, $startDate) {
+                return $q->whereDate('transaction_date', '>=', $startDate);
             })
-            ->when($endDate, function ($query, $endDate) {
-                $query->whereDate('transaction_date', '<=', $endDate);
-            })
+            ->when($endDate, function ($q, $endDate) {
+                return $q->whereDate('transaction_date', '<=', $endDate);
+            });
+
+        // 2. Calculate Grand Totals (Only for 'completed' transactions)
+        $totalIncome = (clone $baseQuery)->where('type', 'income')->where('status', 'completed')->sum('amount');
+        $totalExpense = (clone $baseQuery)->where('type', 'expense')->where('status', 'completed')->sum('amount');
+
+        // 3. Get Paginated Results (Include BOTH 'completed' and 'voided' for the table)
+        $transactions = $baseQuery->with('user')
             ->orderBy('transaction_date', 'desc')
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
         
         return Inertia::render('Finance/Index', [
             'transactions' => $transactions,
-            'filters' => $request->only(['start_date', 'end_date']) // Pass filters back to React
+            'totals' => [
+                'income' => $totalIncome,
+                'expense' => $totalExpense,
+            ],
+            'filters' => $request->only(['start_date', 'end_date'])
         ]);
     }
 
