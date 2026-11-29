@@ -12,4 +12,20 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    server: {
+        host: '0.0.0.0',
+        cors: true,
+        headers: {
+            'ngrok-skip-browser-warning': 'true', // This bypasses the warning
+        },
+        hmr: {
+            host: 'shorts-shell-footpath.ngrok-free.dev',
+            protocol: 'wss',
+            clientPort: 443,
+        },
+        allowedHosts: [
+            '.ngrok-free.dev',
+            'localhost'
+        ]
+    }
 });

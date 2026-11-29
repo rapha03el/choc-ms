@@ -39,7 +39,7 @@ export default function Dashboard({ stats, upcomingEvents, newestMembers, activi
                 <div className="bg-[#23366f] rounded-xl p-6 text-white flex flex-col md:flex-row justify-between items-start md:items-center shadow-lg">
                     <div className="mb-4 md:mb-0">
                         <h1 className="text-3xl font-bold mb-1">Church of Christ</h1>
-                        <p className="text-blue-200 text-sm">Dansoman, Accra</p>
+                        <p className="text-blue-200 text-sm">Tsui Bleoo, Accra</p>
                     </div>
                     
                     {/* STAT CARDS */}
