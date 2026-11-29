@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
-export default function Index({ attendances }) {
+export default function Index({ attendances, monthlyAttendance, currentMonthName }) {
     const [editingRecord, setEditingRecord] = useState(null);
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
@@ -51,7 +51,106 @@ export default function Index({ attendances }) {
     return (
         <AuthenticatedLayout>
             <div className="max-w-7xl mx-auto space-y-6">
-                <h1 className="text-4xl font-bold text-gray-800">Attendance Management</h1>
+                <h1 className="text-2xl font-bold text-gray-800">Attendance Management</h1>
+
+                {/* ATTENDANCE TREND CHART */}
+                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <div className="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 className="text-lg font-bold text-gray-800">Attendance Trend</h2>
+                            <p className="text-sm text-gray-500">Weekly overview for {currentMonthName}</p>
+                        </div>
+                        <span className="text-sm font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">{currentMonthName}</span>
+                    </div>
+                    
+                    {monthlyAttendance.length === 0 ? (
+                        <p className="text-gray-500 text-center py-8">No attendance recorded for this month yet.</p>
+                    ) : (
+                        <div className="relative w-full h-64 mt-8">
+                            {/* The SVG Chart */}
+                            <svg viewBox="0 0 1000 300" className="w-full h-full overflow-visible" preserveAspectRatio="none">
+                                
+                                {/* Y-Axis Grid Lines */}
+                                {[0, 1, 2, 3, 4].map((i) => (
+                                    <line 
+                                        key={i} 
+                                        x1="0" y1={i * 75} x2="1000" y2={i * 75} 
+                                        stroke="#f3f4f6" strokeWidth="2" 
+                                    />
+                                ))}
+
+                                {/* Generate the points for the line */}
+                                {(() => {
+                                    const maxVal = Math.max(...monthlyAttendance.map(r => r.total_count), 10);
+                                    const points = monthlyAttendance.map((record, index) => {
+                                        // Distribute evenly across the width (0 to 1000)
+                                        const x = monthlyAttendance.length === 1 ? 500 : (index / (monthlyAttendance.length - 1)) * 1000;
+                                        // Invert Y because SVG 0 is at the top
+                                        const y = 300 - ((record.total_count / maxVal) * 260); 
+                                        return { x, y, ...record };
+                                    });
+
+                                    // Create the path string for the line
+                                    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+                                    
+                                    // Create the path string for the gradient fill under the line
+                                    const fillD = `${pathD} L 1000 300 L 0 300 Z`;
+
+                                    return (
+                                        <>
+                                            <defs>
+                                                <linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+                                                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.2" />
+                                                    <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+                                                </linearGradient>
+                                            </defs>
+
+                                            {/* Gradient Fill */}
+                                            <path d={fillD} fill="url(#chartGradient)" />
+
+                                            {/* The Line */}
+                                            <path 
+                                                d={pathD} 
+                                                fill="none" 
+                                                stroke="#3b82f6" 
+                                                strokeWidth="4" 
+                                                strokeLinecap="round" 
+                                                strokeLinejoin="round" 
+                                            />
+
+                                            {/* The Dots and Tooltips */}
+                                            {points.map((p, i) => (
+                                                <g key={i} className="group">
+                                                    <circle 
+                                                        cx={p.x} cy={p.y} r="6" 
+                                                        fill="white" stroke="#3b82f6" strokeWidth="4" 
+                                                        className="transition-all duration-200 group-hover:r-8 cursor-pointer"
+                                                    />
+                                                    {/* Hover Tooltip (SVG native) */}
+                                                    <g className="opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                                        <rect x={p.x - 40} y={p.y - 45} width="80" height="30" rx="6" fill="#1f2937" />
+                                                        <text x={p.x} y={p.y - 25} textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">
+                                                            {p.total_count} People
+                                                        </text>
+                                                    </g>
+                                                </g>
+                                            ))}
+                                        </>
+                                    );
+                                })()}
+                            </svg>
+                            
+                            {/* X-Axis Labels (Dates) */}
+                            <div className="flex justify-between w-full mt-2 px-1">
+                                {monthlyAttendance.map((record, index) => (
+                                    <div key={index} className="text-xs font-semibold text-gray-500 text-center flex-1">
+                                        {new Date(record.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
 
                 {/* THE FORM */}
                 <div className={`p-6 rounded-xl shadow-sm border ${editingRecord ? 'bg-amber-50 border-amber-200' : 'bg-white border-gray-100'}`}>

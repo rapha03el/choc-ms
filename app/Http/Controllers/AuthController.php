@@ -33,7 +33,7 @@ class AuthController extends Controller
                 return redirect()->intended('/finance');
             }
             
-            return redirect()->intended('/members');
+            return redirect()->intended('/dashboard');
         }
 
         return back()->withErrors([

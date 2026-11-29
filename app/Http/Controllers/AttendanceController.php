@@ -8,12 +8,23 @@ use Inertia\Inertia;
 
 class AttendanceController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $attendances = Attendance::orderBy('date', 'desc')->paginate(10);
         
+        // Get attendance for the current month for the chart
+        $currentMonth = date('m');
+        $currentYear = date('Y');
+        
+        $monthlyAttendance = Attendance::whereMonth('date', $currentMonth)
+            ->whereYear('date', $currentYear)
+            ->orderBy('date', 'asc')
+            ->get();
+
         return Inertia::render('Attendance/Index', [
-            'attendances' => $attendances
+            'attendances' => $attendances,
+            'monthlyAttendance' => $monthlyAttendance,
+            'currentMonthName' => date('F Y')
         ]);
     }
 
