@@ -6,6 +6,7 @@ use App\Models\Event;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Storage;
+use App\Models\ActivityLog;
 
 class EventController extends Controller
 {
@@ -71,6 +72,7 @@ class EventController extends Controller
         }
 
         Event::create($validated);
+        ActivityLog::record('Event Created', 'Created event: ' . $validated['title']);
 
         return redirect()->back()->with('success', 'Event created successfully!');
     }
@@ -103,6 +105,7 @@ class EventController extends Controller
         }
 
         $event->update($validated);
+        ActivityLog::record('Event Updated', 'Updated event: ' . $validated['title']);
 
         return redirect()->back()->with('success', 'Event updated successfully!');
     }

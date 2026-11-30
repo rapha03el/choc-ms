@@ -11,6 +11,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ActivityLogController;
 
 // Protected Routes (Requires Login)
 Route::middleware('auth')->group(function () {
@@ -71,6 +72,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/admin/users', [UserController::class, 'index'])->name('users.index');
         Route::post('/admin/users', [UserController::class, 'store'])->name('users.store');
         Route::put('/admin/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
+
+        Route::get('/admin/logs', [ActivityLogController::class, 'index'])->name('logs.index');
     });
 });
 

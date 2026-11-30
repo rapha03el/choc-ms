@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\ActivityLog;
 
 class TransactionController extends Controller
 {
@@ -56,6 +57,7 @@ class TransactionController extends Controller
         $validated['recorded_by'] = auth()->id();
 
         Transaction::create($validated);
+        ActivityLog::record('Finance Recorded', 'Recorded ' . $validated['type'] . ' of GHS ' . $validated['amount'] . ' for ' . $validated['category']);
 
         return redirect()->back()->with('success', 'Transaction recorded successfully!');
     }
@@ -71,6 +73,7 @@ class TransactionController extends Controller
             'status' => 'voided',
             'void_reason' => $validated['void_reason'],
         ]);
+        ActivityLog::record('Finance Voided', 'Voided transaction of GHS ' . $transaction->amount . '. Reason: ' . $validated['void_reason']);        
 
         return redirect()->back()->with('success', 'Transaction voided successfully!');
     }

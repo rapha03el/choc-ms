@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use App\Models\ActivityLog;
 
 class AuthController extends Controller
 {
@@ -28,6 +29,7 @@ class AuthController extends Controller
             }
 
             $request->session()->regenerate();
+            ActivityLog::record('login', 'User logged in successfully');
             
             if (Auth::user()->role === 'finance') {
                 return redirect()->intended('/finance');
@@ -43,6 +45,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        ActivityLog::record('logout', 'User logged out');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

@@ -7,6 +7,7 @@ use App\Models\Attendance;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\ActivityLog;
 
 class ReportController extends Controller
 {
@@ -36,6 +37,7 @@ class ReportController extends Controller
             'netBalance' => $totalIncome - $totalExpense,
         ];
 
+        ActivityLog::record('Financial Report Generated', "Generated financial report for {$year}-{$month}");
         $pdf = Pdf::loadView('reports.financial', $data);
         return $pdf->download("financial-report-{$year}-{$month}.pdf");
     }
@@ -60,6 +62,7 @@ class ReportController extends Controller
             'grandTotal' => $attendances->sum('total_count'),
         ];
 
+        ActivityLog::record('Attendance Report Generated', "Generated attendance report for {$year}-{$month}");
         $pdf = Pdf::loadView('reports.attendance', $data);
         return $pdf->download("attendance-report-{$year}-{$month}.pdf");
     }
@@ -79,6 +82,7 @@ class ReportController extends Controller
             'members' => $members,
         ];
 
+        ActivityLog::record('Birthday Report Generated', "Generated birthday report for {$month}");
         $pdf = Pdf::loadView('reports.birthdays', $data);
         return $pdf->download("birthday-list-{$month}.pdf");
     }

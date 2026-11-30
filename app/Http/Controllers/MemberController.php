@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\ActivityLog;
 
 class MemberController extends Controller
 {
@@ -49,6 +50,8 @@ class MemberController extends Controller
 
         Member::create($validated);
 
+        ActivityLog::record('created member', 'Added new member: ' . $validated['name'] . ' to members list');
+
         return redirect()->back()->with('success', 'Member added successfully!');
     }
 
@@ -65,6 +68,8 @@ class MemberController extends Controller
         ]);
 
         $member->update($validated);
+
+        ActivityLog::record('updated member', 'Updated member details for ' . $member->name);
 
         return redirect()->back()->with('success', 'Member updated successfully!');
     }

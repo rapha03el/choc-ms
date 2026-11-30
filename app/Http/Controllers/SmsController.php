@@ -6,6 +6,7 @@ use App\Models\Member;
 use App\Models\SmsLog;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\ActivityLog;
 
 class SmsController extends Controller
 {
@@ -50,6 +51,7 @@ class SmsController extends Controller
                 'message' => $validated['message'],
                 'status' => 'sent',
             ]);
+            ActivityLog::record('SMS Sent', 'Sent SMS to ' . $member->name . ' (' . $member->phone . ')');
         }
 
         return redirect()->back()->with('success', 'SMS messages queued and sent successfully!');

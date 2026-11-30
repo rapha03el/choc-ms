@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Sermon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\ActivityLog;
 
 class SermonController extends Controller
 {
@@ -57,6 +58,7 @@ class SermonController extends Controller
         }
 
         Sermon::create($validated);
+        ActivityLog::record('Sermon Uploaded', 'Uploaded sermon: ' . $validated['title']);
 
         return redirect()->back()->with('success', 'Sermon uploaded successfully!');
     }
@@ -72,6 +74,7 @@ class SermonController extends Controller
         ]);
 
         $sermon->update($validated);
+        ActivityLog::record('Sermon Updated', 'Updated sermon: ' . $validated['title']);
 
         return redirect()->back()->with('success', 'Sermon details updated successfully!');
     }

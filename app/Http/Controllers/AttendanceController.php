@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use App\Models\ActivityLog;
 
 class AttendanceController extends Controller
 {
@@ -40,6 +41,7 @@ class AttendanceController extends Controller
         $validated['total_count'] = $validated['adults_count'] + $validated['children_count'];
 
         Attendance::create($validated);
+        ActivityLog::record('Attendance Recorded', 'Recorded attendance for ' . $validated['date'] . ' (' . $validated['total_count'] . ' total)');        
 
         return redirect()->back()->with('success', 'Attendance recorded successfully!');
     }
@@ -55,6 +57,7 @@ class AttendanceController extends Controller
         $validated['total_count'] = $validated['adults_count'] + $validated['children_count'];
 
         $attendance->update($validated);
+        ActivityLog::record('Attendance Updated', 'Updated attendance for ' . $validated['date'] . ' (' . $validated['total_count'] . ' total)');
 
         return redirect()->back()->with('success', 'Attendance updated successfully!');
     }
