@@ -74,6 +74,8 @@ Route::middleware('auth')->group(function () {
         Route::put('/admin/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
 
         Route::get('/admin/logs', [ActivityLogController::class, 'index'])->name('logs.index');
+
+        Route::put('/admin/users/{user}', [UserController::class, 'update'])->name('users.update');
     });
 });
 

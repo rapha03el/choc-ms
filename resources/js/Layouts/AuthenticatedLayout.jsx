@@ -84,7 +84,7 @@ export default function AuthenticatedLayout({ children }) {
             <aside className={`${isSidebarOpen ? 'w-64' : 'w-20'} bg-white border-r border-gray-100 transition-all duration-300 flex flex-col z-10 shadow-[1px_0_10px_rgba(0,0,0,0.02)]`}>
                 {/* Logo Area */}
                 <div className="h-16 flex items-center justify-center border-b border-gray-100">
-                    <span className="text-xl font-bold tracking-wider text-[#23366f]">{isSidebarOpen ? 'ChoCMS' : 'C'}</span>
+                    <span className="text-xl font-bold tracking-wider text-[#23366f]">{isSidebarOpen ? 'CoCMS' : 'CoC'}</span>
                 </div>
 
                 {/* Navigation Links */}

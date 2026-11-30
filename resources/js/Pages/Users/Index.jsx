@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 
 export default function Index({ users }) {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const [editingUser, setEditingUser] = useState(null);
+
+    const { data, setData, post, put, processing, errors, reset } = useForm({
         name: '',
         email: '',
         password: '',
@@ -12,9 +14,35 @@ export default function Index({ users }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post('/admin/users', {
-            onSuccess: () => reset(),
+        
+        if (editingUser) {
+            put(`/admin/users/${editingUser.id}`, {
+                onSuccess: () => {
+                    reset();
+                    setEditingUser(null);
+                },
+            });
+        } else {
+            post('/admin/users', {
+                onSuccess: () => reset(),
+            });
+        }
+    };
+
+    const handleEditClick = (user) => {
+        setEditingUser(user);
+        setData({
+            name: user.name,
+            email: user.email,
+            password: '', // Leave blank so we don't overwrite unless typed
+            role: user.role,
         });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleCancelEdit = () => {
+        setEditingUser(null);
+        reset();
     };
 
     const toggleActive = (userId) => {
@@ -32,8 +60,10 @@ export default function Index({ users }) {
                 <h1 className="text-4xl font-bold text-gray-800">User Management</h1>
 
                 {/* THE FORM */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <h2 className="text-lg font-bold text-gray-800 mb-4 border-b border-gray-100 pb-2">Create New User</h2>
+                <div className={`p-6 rounded-xl shadow-sm border ${editingUser ? 'bg-amber-50 border-amber-200' : 'bg-white border-gray-100'}`}>
+                    <h2 className="text-lg font-bold text-gray-800 mb-4 border-b border-gray-100 pb-2">
+                        {editingUser ? `Editing: ${editingUser.name}` : 'Create New User'}
+                    </h2>
                     <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         
                         <div>
@@ -49,7 +79,7 @@ export default function Index({ users }) {
                         </div>
 
                         <div>
-                            <label className={labelStyle}>Password *</label>
+                            <label className={labelStyle}>Password {editingUser ? '(Leave blank to keep current)' : '*'}</label>
                             <input type="password" value={data.password} onChange={e => setData('password', e.target.value)} className={inputStyle} placeholder="Min. 8 characters" />
                             {errors.password && <div className="text-red-500 text-xs mt-1">{errors.password}</div>}
                         </div>
@@ -64,10 +94,16 @@ export default function Index({ users }) {
                             </select>
                         </div>
 
-                        <div className="md:col-span-2 mt-2">
-                            <button type="submit" disabled={processing} className="bg-[#23366f] hover:bg-blue-800 text-white px-6 py-2.5 rounded-lg font-semibold shadow-sm transition-all duration-200">
-                                {processing ? 'Creating...' : 'Create User'}
+                        <div className="md:col-span-2 mt-2 flex gap-3">
+                            <button type="submit" disabled={processing} className={`px-6 py-2.5 text-white font-semibold rounded-lg shadow-sm transition-all duration-200 ${editingUser ? 'bg-amber-500 hover:bg-amber-600' : 'bg-[#23366f] hover:bg-blue-800'}`}>
+                                {processing ? 'Saving...' : (editingUser ? 'Update User' : 'Create User')}
                             </button>
+                            
+                            {editingUser && (
+                                <button type="button" onClick={handleCancelEdit} className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2.5 rounded-lg transition-colors font-semibold shadow-sm">
+                                    Cancel Edit
+                                </button>
+                            )}
                         </div>
                     </form>
                 </div>
@@ -75,7 +111,7 @@ export default function Index({ users }) {
                 {/* THE TABLE */}
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-6 border-b border-gray-100 bg-gray-50/50">
-                        <h2 className="text-lg font-bold text-gray-800">System Users ({users.length})</h2>
+                        <h2 className="text-lg font-bold text-gray-800">System Users ({users.total})</h2>
                     </div>
 
                     <div className="overflow-x-auto">
@@ -90,44 +126,75 @@ export default function Index({ users }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100">
-                                {users.map((user) => (
-                                    <tr key={user.id} className={`hover:bg-gray-50 transition-colors ${!user.is_active ? 'opacity-60 bg-gray-50' : ''}`}>
-                                        <td className="p-4 font-bold text-gray-800">{user.name}</td>
-                                        <td className="p-4 text-sm text-gray-600">{user.email}</td>
-                                        <td className="p-4 text-sm text-gray-600 capitalize">{user.role}</td>
-                                        <td className="p-4">
-                                            <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wide ${
-                                                user.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                                            }`}>
-                                                {user.is_active ? 'Active' : 'Inactive'}
-                                            </span>
-                                        </td>
-                                        <td className="p-4 text-right">
-                                            <button 
-                                                onClick={() => toggleActive(user.id)}
-                                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 border rounded-lg text-sm font-semibold transition-colors shadow-sm ${
-                                                    user.is_active 
-                                                    ? 'border-amber-200 text-amber-700 bg-white hover:bg-amber-50' 
-                                                    : 'border-emerald-200 text-emerald-700 bg-white hover:bg-emerald-50'
-                                                }`}
-                                            >
-                                                {user.is_active ? (
-                                                    <>
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
-                                                        Deactivate
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                        Activate
-                                                    </>
-                                                )}
-                                            </button>
-                                        </td>
+                                {users.data.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="5" className="p-8 text-center text-gray-500">No users found.</td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    users.data.map((user) => (
+                                        <tr key={user.id} className={`hover:bg-gray-50 transition-colors ${!user.is_active ? 'opacity-60 bg-gray-50' : ''}`}>
+                                            <td className="p-4 font-bold text-gray-800">{user.name}</td>
+                                            <td className="p-4 text-sm text-gray-600">{user.email}</td>
+                                            <td className="p-4 text-sm text-gray-600 capitalize">{user.role}</td>
+                                            <td className="p-4">
+                                                <span className={`px-2 py-1 rounded text-xs font-bold uppercase tracking-wide ${
+                                                    user.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                                                }`}>
+                                                    {user.is_active ? 'Active' : 'Inactive'}
+                                                </span>
+                                            </td>
+                                            <td className="p-4 text-right space-x-2">
+                                                <button 
+                                                    onClick={() => handleEditClick(user)}
+                                                    className="bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+                                                >
+                                                    Edit
+                                                </button>
+                                                <button 
+                                                    onClick={() => toggleActive(user.id)}
+                                                    className={`inline-flex items-center px-3 py-1.5 border rounded-lg text-sm font-semibold transition-colors shadow-sm ${
+                                                        user.is_active 
+                                                        ? 'border-amber-200 text-amber-700 bg-white hover:bg-amber-50' 
+                                                        : 'border-emerald-200 text-emerald-700 bg-white hover:bg-emerald-50'
+                                                    }`}
+                                                >
+                                                    {user.is_active ? 'Deactivate' : 'Activate'}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
                         </table>
+                    </div>
+
+                    {/* PAGINATION LINKS */}
+                    <div className="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between">
+                        <div className="text-sm text-gray-500">
+                            Showing <span className="font-bold text-gray-800">{users.from || 0}</span> to <span className="font-bold text-gray-800">{users.to || 0}</span> of <span className="font-bold text-gray-800">{users.total}</span> results
+                        </div>
+                        
+                        <div className="flex gap-1">
+                            {users.links.map((link, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => {
+                                        if (link.url) {
+                                            router.get(link.url, {}, { preserveState: true, preserveScroll: true });
+                                        }
+                                    }}
+                                    disabled={!link.url}
+                                    dangerouslySetInnerHTML={{ __html: link.label }}
+                                    className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-colors ${
+                                        link.active 
+                                            ? 'bg-[#23366f] text-white shadow-sm' 
+                                            : link.url 
+                                                ? 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-100' 
+                                                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    }`}
+                                />
+                            ))}
+                        </div>
                     </div>
                 </div>
             </div>

@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('name')->get();
+        $users = User::orderBy('name')->paginate(10);
         return Inertia::render('Users/Index', [
             'users' => $users
         ]);
@@ -33,6 +33,28 @@ class UserController extends Controller
         ActivityLog::record('User Created', 'Created user: ' . $validated['name']);
 
         return redirect()->back()->with('success', 'User created successfully!');
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'role' => 'required|in:admin,secretary,finance,pastor',
+        ]);
+
+        // If a new password was provided, hash it and update
+        if ($request->filled('password')) {
+            $request->validate(['password' => 'min:8']);
+            $validated['password'] = Hash::make($request->password);
+        }
+
+        $user->update($validated);
+
+        // Log the activity
+        ActivityLog::record('User Updated', 'Updated details for staff account: ' . $user->name);
+
+        return redirect()->back()->with('success', 'User updated successfully!');
     }
 
     public function toggleActive(User $user)

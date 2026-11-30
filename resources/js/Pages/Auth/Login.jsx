@@ -51,7 +51,7 @@ export default function Login() {
                     </div>
 
                     <h1 className="text-3xl font-bold text-white mb-4 text-center relative z-10">
-                        Welcome Back!
+                        CoC Management System
                     </h1>
                     <p className="text-blue-100 text-center max-w-xs relative z-10">
                         The Pillar and Foundation of the Truth. 
@@ -61,10 +61,6 @@ export default function Login() {
                 {/* RIGHT SIDE - LOGIN FORM */}
                 <div className="w-full md:w-1/2 p-8 sm:p-12 lg:p-16 flex flex-col justify-center bg-[#f8f9fa]">
                     <div className="w-full max-w-sm mx-auto">
-                        
-                        <div className="text-center mb-10">
-                            <h2 className="text-4xl font-bold text-gray-800">Admin Login</h2>
-                        </div>
 
                         <form onSubmit={submit} className="space-y-5">
                             
